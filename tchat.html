@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tchat</title>
+ 
+</head>
+<body>
+
+   
+
+    <!-- Historique de la discussion -->
+    <div id="chat">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <a style="text-decoration: none;" href="profil.html">← </a>
+         <img src="icon.webp" alt="" style="height: 30px; width: 30px;border: 2px solid black; border-radius: 20px;">
+         <h2> Léandre</h2>
+    </div>
+
+</div>
+    <!-- Zone de réponse (radio OU input) -->
+    <div id="response-area">
+        <div id="response-content"></div>
+        <button id="send-btn" disabled>Envoyer</button>
+        <p id="feedback"></p>
+    </div>
+</body>
+</html>   
+<style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f7f7f7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1ba052;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        /* ── Zone de conversation ── */
+        #chat {
+            width: 100%;
+            max-width: 550px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.95em;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .bubble.bot {
+            background: #e8f5e9;
+            color: #2e7d32;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .bubble.user {
+            background: #e3f2fd;
+            color: #1565c0;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* ── Zone de réponse ── */
+        #response-area {
+            width: 100%;
+            max-width: 550px;
+            margin-top: 16px;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        #response-area h3 {
+            color: #555;
+            font-size: 0.9em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        /* Radios */
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.95em;
+        }
+
+        .radio-group label:hover {
+            border-color: #1ba052;
+            background: #f0fff4;
+        }
+
+        .radio-group label.selected {
+            border-color: #1ba052;
+            background: #e8f5e9;
+        }
+
+        .radio-group input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #1ba052;
+        }
+
+        /* Input texte */
+        #text-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        #text-input:focus {
+            border-color: #1ba052;
+        }
+
+        /* Bouton */
+        #send-btn {
+            display: block;
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            background: #1ba052;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        #send-btn:hover {
+            background: #16833f;
+        }
+
+        #send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Feedback */
+        #feedback {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            display: none;
+            text-align: center;
+        }
+
+        #feedback.correct {
+            display: block;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        #feedback.wrong {
+            display: block;
+            background: #fce4ec;
+            color: #c62828;
+        }
+    </style>
+ 
+         <script>
+                // ═══════════════════════════════════════════════════════
+         //  ÉTAPES DE LA CONVERSATION
+         //  - bot:        message du bot avant la question
+         //  - type:       'radio' ou 'text'
+         //  - options:    les choix (si radio)
+         //  - correct:    (optionnel) la bonne réponse pour ✓/✗
+         //  - responses:  message du bot APRÈS la réponse de l'user
+         //                → responses[i] correspond à options[i]
+         //  - validate:   (si text) fonction qui retourne true/false
+         // ═══════════════════════════════════════════════════════
+         const steps = [
+             {
+                 bot: "Mina... tu es vraiment obligée de partir ? Tu as pas peur ?",
+                 type: "radio",
+                 options: ["Si un peu...", "Hein? Qui t'as dit ça ?", "Nan j'ai trop hâte!!!"],
+                 responses: [
+                     "Donc c'est vrai …",
+                     "C'est Sacha ! Elle m'a dit que tu voulais en savoir plus sur ta famille",
+                     "Et nous on devient quoi ?"
+                 ]
+             },
+             {
+                 bot: "Tu veux pas qu'on vienne avec toi ? C'est nous ta famille, ne l'oublie pas",
+                 type: "radio",
+                 options: [
+                     "Nan cela ne concerne que moi",
+                     "Évidemment que si, vous m'avez juste pris de court"
+                 ],
+                 correct: "Évidemment que si, vous m'avez juste pris de court",
+                 responses: [
+                     "C'est pas toi qui décides, on va pas te laisser partir sans nous",
+                     "Je vais créer un groupe pour ajouter Sacha"
+                 ]
+             }
+         ];
+ 
+         // ═══════════════════════════════════════════════════════
+         //  LOGIQUE
+         // ═══════════════════════════════════════════════════════
+         let currentStep = 0;
+         const answers = [];
+ 
+         const chatEl    = document.getElementById('chat');
+         const contentEl = document.getElementById('response-content');
+         const sendBtn   = document.getElementById('send-btn');
+         const feedbackEl = document.getElementById('feedback');
+ 
+         function addBubble(text, who) {
+             const div = document.createElement('div');
+             div.className = `bubble ${who}`;
+             div.textContent = text;
+             chatEl.appendChild(div);
+             chatEl.scrollTop = chatEl.scrollHeight;
+         }
+ 
+         function renderStep() {
+             const step = steps[currentStep];
+ 
+             // Message bot
+             addBubble(step.bot, 'bot');
+ 
+             // Construire la zone de réponse
+             contentEl.innerHTML = '';
+             sendBtn.disabled = true;
+             sendBtn.style.display = 'block';
+             feedbackEl.className = '';
+             feedbackEl.textContent = '';
+ 
+             if (step.type === 'radio') {
+                 const group = document.createElement('div');
+                 group.className = 'radio-group';
+ 
+                 step.options.forEach((opt, i) => {
+                     const label = document.createElement('label');
+                     const radio = document.createElement('input');
+                     radio.type = 'radio';
+                     radio.name = 'radio-answer';
+                     radio.value = i;  // on stocke l'INDEX pour mapper vers responses[i]
+ 
+                     radio.addEventListener('change', () => {
+                         group.querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+                         label.classList.add('selected');
+                         sendBtn.disabled = false;
+                     });
+ 
+                     label.appendChild(radio);
+                     label.appendChild(document.createTextNode(opt));
+                     group.appendChild(label);
+                 });
+ 
+                 contentEl.appendChild(group);
+ 
+             } else if (step.type === 'text') {
+                 const input = document.createElement('input');
+                 input.type = 'text';
+                 input.id = 'text-input';
+                 input.placeholder = 'Écris ta réponse…';
+                 input.autocomplete = 'off';
+ 
+                 input.addEventListener('input', () => {
+                     sendBtn.disabled = input.value.trim() === '';
+                 });
+ 
+                 input.addEventListener('keydown', (e) => {
+                     if (e.key === 'Enter' && !sendBtn.disabled) submit();
+                 });
+ 
+                 contentEl.appendChild(input);
+             }
+         }
+ 
+         function submit() {
+             const step = steps[currentStep];
+             let userAnswer = '';
+             let selectedIndex = -1;
+ 
+             if (step.type === 'radio') {
+                 const checked = contentEl.querySelector('input[type="radio"]:checked');
+                 if (!checked) return;
+                 selectedIndex = parseInt(checked.value);
+                 userAnswer = step.options[selectedIndex];
+             } else {
+                 const input = document.getElementById('text-input');
+                 userAnswer = input.value.trim();
+             }
+ 
+             // Stocker
+             answers[currentStep] = userAnswer;
+ 
+             // Feedback (si "correct" est défini)
+             if (step.correct) {
+                 const isCorrect = userAnswer === step.correct;
+                 if (isCorrect) {
+                     feedbackEl.className = 'correct';
+                     feedbackEl.textContent = '✓';
+                 } else {
+                     feedbackEl.className = 'wrong';
+                     feedbackEl.textContent = `✗ Réponse : "${step.correct}"`;
+                 }
+             }
+ 
+             // Bloquer
+             sendBtn.disabled = true;
+ 
+             setTimeout(() => {
+                 // Réponse de l'utilisateur dans le chat
+                 addBubble(userAnswer, 'user');
+ 
+                 // Réponse du bot (selon l'option choisie)
+                 if (step.responses && step.responses[selectedIndex]) {
+                     setTimeout(() => {
+                         addBubble(step.responses[selectedIndex], 'bot');
+                         nextStep();
+                     }, 600);
+                 } else if (step.responses && step.type === 'text' && step.responses.length > 0) {
+                     // Pour type text, une seule réponse possible (index 0)
+                     setTimeout(() => {
+                         addBubble(step.responses[0], 'bot');
+                         nextStep();
+                     }, 600);
+                 } else {
+                     nextStep();
+                 }
+             }, 500);
+         }
+ 
+         function nextStep() {
+             currentStep++;
+             if (currentStep < steps.length) {
+                 setTimeout(renderStep, 400);
+             } else {
+                 contentEl.innerHTML = '<p style="text-align:center;color:#1ba052;font-weight:600;padding:10px;">Conversation terminée !</p>';
+                 sendBtn.style.display = 'none';
+             }
+         }
+ 
+         sendBtn.addEventListener('click', submit);
+ 
+         // Lancement
+         renderStep();    
+         </script>
