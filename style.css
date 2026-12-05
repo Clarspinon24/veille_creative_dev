@@ -1,0 +1,171 @@
+body{
+    height: 100%;
+
+}
+.window{    
+    display: flex;
+    background-color: rgb(210, 210, 228);
+    width: 100%;
+    height: 100%;
+    font-size: 10px;
+    
+}
+.window p{    
+    margin-left: 10px;
+}
+.croix{
+   margin-left:86% ;
+}
+.content{    
+    background-color: rgb(255, 255, 255);
+    padding: 10px;
+    border: 2px solid black;
+}
+.content textarea{
+    width: 300px;
+    height: 150px;
+    max-width: 300px;
+    max-height: 150px;
+    min-height: 150px;
+    min-width: 300px;
+
+}
+#sidebar{
+    position: fixed ;
+    display: flex;
+    flex-direction: column;
+    width: 20%;
+    margin: 0;
+    background-color: rgba(0, 0, 0, 0.116);
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+}
+#sidebar a {
+    text-decoration: none;
+    color:rgb(99, 161, 28);
+    margin: 50px;
+}
+.link-nav{
+    width: 150px;
+    z-index: -2;
+    margin-top: -50px;
+    margin-left: -50px;
+    position: absolute;  
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease;
+    pointer-events: none;  
+}
+  
+#sidebar a:hover .link-nav {
+    opacity: 1;
+    visibility: visible;
+  }
+#sidebar a:hover {
+    text-decoration: underline;
+    color:rgb(6, 226, 6);
+    margin: 50px;
+}
+#fond{
+    position: absolute;
+    margin-left: 20%;
+    width: 80%;
+    z-index: -1000px;
+}
+   
+.draggable {
+  top :20%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+}
+.draggable:active {
+  cursor: grabbing;
+}
+
+#photo{
+   width: 500px;
+   height: 700px;
+   background-color: aquamarine;
+   z-index: 5;
+}
+#news{
+   width: 800px;
+   height: 600px;
+   background-color: rgb(127, 129, 255);
+   z-index: 3;
+}
+#ticket{
+   width: 400px;
+   height: 350px;
+   background-color: rgb(255, 127, 227);
+   z-index: 2;
+}
+#fleche{
+    display: flex; 
+    flex-direction: column; 
+    margin-right: 25px ;
+    margin-bottom: 25px;
+}
+#photo2{
+   width: 600px;
+   height: 700px;
+   background-color: rgb(255, 253, 127);
+   z-index: 6;
+}
+#news2{
+   width: 300px;
+   height: 600px;
+   background-color: rgb(255, 127, 127);
+   z-index: 1;
+}
+#ticket2{
+   width: 700px;
+   height: 350px;
+   background-color: rgb(146, 24, 120);
+   z-index: 4;
+}
+
+.app{
+    position: absolute;
+    border: 2px solid black;
+    width: 50px;
+    height: 50px;
+    margin-left: 25%;
+    margin-top: 15px;
+    cursor: pointer;
+}
+#text{
+    margin-left: 32%;
+}
+#music{
+    margin-left: 39%;
+}
+#music-app{
+    margin-left: 50%;
+    margin-top:5px ;
+    position: absolute;
+    display: none;
+
+}
+#text-app{
+    position: absolute;
+    margin-top: 10%;
+    margin-left: 25%;
+    display: none;
+}
+#text-app input{
+    width: 300px;
+    height: 150px;
+}
+.afficher{
+    display: block;
+}

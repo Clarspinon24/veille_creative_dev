@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title> 
+    <link rel="stylesheet" href="style.css">
+</head> 
+<div id="sidebar">
+    <a href="index.html">Accueil <img class="link-nav" src="anim.gif" alt=""></a>
+    <a href="file.html">Dossier<img class="link-nav"src="anim.gif" alt=""></a>
+    <a href="profil.html">Instagram<img class="link-nav" src="anim.gif" alt=""></a>
+    </div>
+<body>
+   <img  id="fond" src="fond.png" alt="">
+
+    <button class="app" id="paint">Paint</button>
+    <button class="app" id="text">Text</button>
+    <button class="app" id="music">Music</button>
+
+    <article id="paint-app">
+
+    </article>
+
+    <article  id="text-app">
+        <div class="draggable">
+            <div class="window">
+                <p>Txt</p>
+                <button class="croix">x</button>
+            </div>
+
+            <div class="content">
+                    <label for="story">Racontez-nous votre histoire&nbsp;:</label>
+            <textarea id="story" name="story" ></textarea>
+            </div>
+        
+           
+        </div>
+
+    </article>
+
+    <article id="music-app">
+        <div class="draggable">
+            <div class="window">
+                <p>music</p>
+                <button class="croix">x</button>
+            </div>  
+            <div class="content">
+                <figure>
+                    <audio controls src=""></audio>
+                </figure>
+            </div>
+        </div>
+    
+    </article>
+
+</body>
+</html>
+
+<script>
+paint = document.getElementById('paint');
+text = document.getElementById('text');
+music = document.getElementById('music');
+textApp = document.getElementById('text-app');
+paintApp = document.getElementById('paint-app');
+musicApp = document.getElementById('music-app');
+/*alert("Ouvre le site en pleine écran")*/
+
+paint.addEventListener("click", (event) => {
+    paintApp.style.display = "block";
+});
+text.addEventListener("click", (event) => {
+    textApp.style.display = "block";
+});
+music.addEventListener("click", (event) => {
+    musicApp.style.display = "block";
+});
+
+</script>
+<script src="drag.js"></script>
